@@ -1,0 +1,23 @@
+# Default experiment config (edit per run or override via CLI in your own code)
+model:
+  layer_sizes: [784, 256, 10]
+  activation: relu
+  init: he
+  use_batchnorm: false
+  dropout_p: 0.0
+optimizer:
+  name: adam # sgd | momentum | adam
+  lr: 0.001
+  momentum: 0.9
+  weight_decay: 0.0
+train:
+  batch_size: 128
+  epochs: 5
+  seed: 42
+  device: auto # auto | cpu | cuda | mps
+  use_amp: false
+data:
+  dataset: fashion_mnist
+  num_workers: 0
+  val_split: 0.1
+exp_name: baseline

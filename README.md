@@ -79,6 +79,10 @@ dl-from-scratch/
     RESULTS.md        # Experiment results template (fill as you go)
 ```
 
+## Data flow 
+- **(training step, scratch):
+   - X -> MLP.forward -> logits -> loss(logits,y) -> dlogits -> MLP.backward -> grads -> optimizer.step(params,grads) -> zero_grads.
+     
 ## Recommended order of work (rough time estimates)
 - **Day 1 homework (≈3–5 hours): Part A layers, losses, and gradcheck**
   - Implement `init.py`, then `layers.py` (forward/backward + caches), `losses.py`, `gradcheck.py`.

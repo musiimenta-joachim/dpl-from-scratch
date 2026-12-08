@@ -1,6 +1,6 @@
 # dl-from-scratch
 
-Build a **Fashion-MNIST** classifier **three ways** to force real understanding (no “AI wrote it, I can’t explain it”).
+Build a **Fashion-MNIST** classifier **three ways** to understand (no “AI wrote it, I can’t explain it”).
 
 ## Project goal
 Implement and understand a neural network pipeline end-to-end:

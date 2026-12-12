@@ -8,19 +8,27 @@ import numpy as np
 
 
 def init_zeros(shape):
-    raise NotImplementedError("init_zeros: return zeros array of given shape.")
+    return np.zeros(shape, dtype=np.float64)
 
 
 def init_normal_small(shape, std=0.01, rng=None):
     """N(0, std^2). If rng is provided, use it for reproducibility."""
-    raise NotImplementedError("init_normal_small: return N(0,std) samples.")
+    if rng is None:
+        return np.random.normal(0, std, size=shape)
+    return rng.normal(0, std, size=shape)
 
 
 def init_xavier(shape, rng=None):
     """Xavier/Glorot initialization. Think about fan_in/fan_out for a (fan_in, fan_out) weight matrix."""
-    raise NotImplementedError("init_xavier: Glorot/Xavier init for shape (fan_in, fan_out).")
+    fan_in, fan_out = shape
+    std = np.sqrt(2.0 / (fan_in + fan_out))
+    return init_normal_small(shape, std=std, rng=rng)
 
 
 def init_he(shape, rng=None):
     """He initialization (good for ReLU). Think about fan_in."""
-    raise NotImplementedError("init_he: He init for shape (fan_in, fan_out).")
+    
+    fan_in, fan_out = shape
+    std = np.sqrt(2.0 / fan_in)
+    return init_normal_small(shape, std=std, rng=rng)
+

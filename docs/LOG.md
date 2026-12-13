@@ -33,3 +33,18 @@ Template per day:
 - Implement layers.py.
 
 ---
+
+## 2026-12-12
+**What I tried:**
+- Implemented layers.py: Linear, ReLU, Sigmoid, Tanh and Softmax (forward, backward, caches).
+
+**What broke / confused me:**
+- ReLU only cached its mask on the first forward call, so later backward passes used a stale mask. Softmax forward forgot to return y.
+
+**What I learned:**
+- Backward can only use what forward cached, so the cache has to be refreshed on every call. He adds a factor of 2 over Xavier because ReLU zeroes half the signal.
+
+**Next step:**
+- Implement losses.py.
+
+---

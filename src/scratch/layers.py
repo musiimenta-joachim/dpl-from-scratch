@@ -43,14 +43,20 @@ class Linear:
         self._cache = None
 
     def forward(self, x: np.ndarray) -> np.ndarray:
-        raise NotImplementedError(
-            "Linear.forward: compute y = x@W + b, cache x (and W if helpful) for backward."
-        )
+        y = x @ self.W + self.b
+        self._cache = x
+        return y
+    
+
+    
+
 
     def backward(self, dout: np.ndarray):
-        raise NotImplementedError(
-            "Linear.backward: return dX (N,D_in); set/update grads for W,b (store on self.dW,self.db)."
-        )
+        x = self._cache
+        self.dW = x.T @ dout
+        self.db = np.sum(dout, axis=0)
+        dX = dout @ self.W.T
+        return dX
 
 
 class ReLU:
@@ -67,10 +73,13 @@ class ReLU:
         self._cache = None
 
     def forward(self, x: np.ndarray) -> np.ndarray:
-        raise NotImplementedError("ReLU.forward: apply max(0,x), cache for backward.")
+
+        self._cache = x > 0
+        return np.maximum(0, x)
 
     def backward(self, dout: np.ndarray):
-        raise NotImplementedError("ReLU.backward: gate dout by the forward mask/condition.")
+        mask = self._cache
+        return dout * mask
 
 
 class Sigmoid:
@@ -87,10 +96,13 @@ class Sigmoid:
         self._cache = None
 
     def forward(self, x: np.ndarray) -> np.ndarray:
-        raise NotImplementedError("Sigmoid.forward: compute sigmoid, cache y for backward.")
+        y = 1 / (1 + np.exp(-x))
+        self._cache = y
+        return y
 
     def backward(self, dout: np.ndarray):
-        raise NotImplementedError("Sigmoid.backward: use cached y to compute dX.")
+        y = self._cache
+        return dout * y * (1 - y)
 
 
 class Tanh:
@@ -107,10 +119,14 @@ class Tanh:
         self._cache = None
 
     def forward(self, x: np.ndarray) -> np.ndarray:
-        raise NotImplementedError("Tanh.forward: compute tanh, cache y for backward.")
+        y= np.tanh(x)
+        self._cache = y
+        return y
 
     def backward(self, dout: np.ndarray):
-        raise NotImplementedError("Tanh.backward: use cached y to compute dX.")
+        y = self._cache
+        return dout * (1 - y**2)
+    
 
 
 class Softmax:
@@ -133,11 +149,14 @@ class Softmax:
         self._cache = None
 
     def forward(self, x: np.ndarray) -> np.ndarray:
-        raise NotImplementedError(
-            "Softmax.forward: stable softmax along axis=1, cache probabilities y."
-        )
+        x = x - x.max(axis=1, keepdims=True)
+        exp_x = np.exp(x)
+        y = exp_x / np.sum(exp_x, axis=1, keepdims=True)
+        self._cache = y
+        return y
+
 
     def backward(self, dout: np.ndarray):
-        raise NotImplementedError(
-            "Softmax.backward: implement gradient through softmax (or document/raise with guidance)."
-        )
+        y = self._cache
+        s = np.sum(dout * y, axis=1, keepdims=True)
+        return y * (dout - s)

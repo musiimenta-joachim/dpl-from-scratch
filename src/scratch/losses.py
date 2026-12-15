@@ -26,11 +26,22 @@ def mse_loss(pred: np.ndarray, target: np.ndarray):
       dpred = mse_backward(cache)  (or mse_backward(pred,target,...))
     Define clearly in your implementation notes, but here only TODOs.
     """
-    raise NotImplementedError("mse_loss: compute mean squared error and return (loss, cache).")
+    # 1: compute the difference between pred and target
+    # 2: loss = the mean of the squared difference over ALL elements (a plain float)
+    # 3: cache what backward needs: the difference, and the total element count
+    # 4: return (loss, cache)
+    difference = pred - target
+    loss = np.mean(difference ** 2)
+    cache = (difference, pred.size)  # Store the difference and the total number of elements
+    return loss, cache 
 
 
 def mse_backward(cache):
-    raise NotImplementedError("mse_backward: return dPred with same shape as pred.")
+    # 1: unpack the difference and the element count from the cache
+    # 2: return 2 * difference / count  (same shape as pred)
+    difference, count = cache
+    dpred = (2 * difference) / count
+    return dpred
 
 
 def softmax_cross_entropy(logits: np.ndarray, y_true):
@@ -56,10 +67,34 @@ def softmax_cross_entropy(logits: np.ndarray, y_true):
       loss, cache = softmax_cross_entropy(logits, y_true)
       dlogits = softmax_cross_entropy_backward(cache)
     """
-    raise NotImplementedError(
-        "softmax_cross_entropy: stable computation returning (loss, cache)."
-    )
+    # Convention: y_true is (N,) integer class indices (that's what the tests pass).
+    # 1: N = number of rows in logits
+    # 2: shift each row by its row max (keepdims=True) -> shifted
+    # 3: log_sum_exp = log of the row sum of exp(shifted)  (keepdims=True)
+    # 4: log_probs = shifted - log_sum_exp   (log-softmax, never takes log of a tiny number)
+    # 5: pick the correct class's log-prob in each row: log_probs[np.arange(N), y_true]
+    # 6: loss = minus the mean of those picked values (a plain float)
+    # 7: probs = exp(log_probs); cache probs, y_true and N
+    # 8: return (loss, cache)
+    N = logits.shape[0]
+    shifted = logits - np.max(logits, axis=1, keepdims=True)
+    log_sum_exp = np.log(np.sum(np.exp(shifted), axis=1, keepdims=True))
+    log_probs = shifted - log_sum_exp
+    correct_log_probs = log_probs[np.arange(N), y_true]
+    loss = -np.mean(correct_log_probs)
+    probs = np.exp(log_probs)
+    cache = (probs, y_true, N)
+    return loss, cache
 
 
 def softmax_cross_entropy_backward(cache):
-    raise NotImplementedError("softmax_cross_entropy_backward: return dLogits same shape as logits.")
+    # 1: unpack probs, y_true, N from the cache
+    # 2: make a COPY of probs (don't mutate the cached array)
+    # 3: subtract 1 at the correct class in each row (same fancy indexing as forward)
+    #         -> this is probs - one_hot, without building the one-hot matrix
+    # 4: divide by N (the loss was a mean) and return; shape (N, C)
+    probs, y_true, N = cache
+    dpred = probs.copy()
+    dpred[np.arange(N), y_true] -= 1
+    dpred /= N
+    return dpred

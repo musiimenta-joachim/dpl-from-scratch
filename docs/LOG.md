@@ -48,3 +48,18 @@ Template per day:
 - Implement losses.py.
 
 ---
+
+## 2026-12-14
+**What I tried:**
+- Implemented losses.py: MSE and softmax cross-entropy (forward and backward).
+
+**What broke / confused me:**
+- test_mse_gradcheck still fails, but only because gradcheck.py isn't implemented yet.
+
+**What I learned:**
+- Computing log-softmax directly with log-sum-exp avoids log(0), and the fused cross-entropy gradient is just (probs - onehot) / N.
+
+**Next step:**
+- Implement gradcheck.py.
+
+---

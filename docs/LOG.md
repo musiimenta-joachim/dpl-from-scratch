@@ -63,3 +63,18 @@ Template per day:
 - Implement gradcheck.py.
 
 ---
+
+## 2026-12-17
+**What I tried:**
+- Implemented gradcheck.py: numeric_grad (central differences) and grad_check (np.allclose against the analytic gradient).
+
+**What broke / confused me:**
+- Nothing broke. I had to remember to restore each entry of x after nudging it, and to copy x so the caller's array isn't changed.
+
+**What I learned:**
+- Central differences have error around eps², and float64 is needed, so they're a trustworthy reference for checking backward passes.
+
+**Next step:**
+- Implement optim.py.
+
+---

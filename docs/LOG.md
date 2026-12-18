@@ -78,3 +78,18 @@ Template per day:
 - Implement optim.py.
 
 ---
+
+## 2026-12-18
+**What I tried:**
+- Implemented optim.py: SGD, SGD with momentum (PyTorch convention), and Adam with bias correction.
+
+**What broke / confused me:**
+- Adam crashed on its second step with UnboundLocalError, because `import numpy as np` was inside the first-call `if` block. Moved it to the top of the file.
+
+**What I learned:**
+- Optimizers must update params in place, or the model never sees the change. Momentum averages out zig-zags, and Adam gives every weight its own step size.
+
+**Next step:**
+- Start Part B: the PyTorch port in src/torch_impl.
+
+---

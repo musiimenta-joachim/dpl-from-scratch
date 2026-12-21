@@ -46,6 +46,28 @@ class MLP:
         # 4:   set layer.b = zeros of shape (fan_out,)   (biases always start at 0)
         # 5:   append the Linear to self.layers
         # 6:   if this is NOT the last Linear (i < len(layer_sizes) - 2), also append ReLU()
+        for i in range(len(layer_sizes) - 1):
+            fan_in = layer_sizes[i]
+            fan_out = layer_sizes[i + 1]
+            layer = Linear(fan_in, fan_out)
+
+            if init == "zeros":
+                layer.W = init_zeros((fan_in, fan_out))
+            elif init == "normal":
+                layer.W = init_normal_small((fan_in, fan_out))
+            elif init == "xavier":
+                layer.W = init_xavier((fan_in, fan_out))
+            elif init == "he":
+                layer.W = init_he((fan_in, fan_out))
+            else:
+                raise ValueError(f"Unknown initialization method: {init}")
+
+            layer.b = np.zeros(fan_out)
+            self.layers.append(layer)
+
+            if i < len(layer_sizes) - 2:
+                self.layers.append(ReLU())
+
 
 
     def forward(self, x: np.ndarray) -> np.ndarray:
@@ -85,8 +107,8 @@ class MLP:
         grads = {}
         for i, layer in enumerate(self.layers):
             if isinstance(layer, Linear):
-                grads[f"dW{i}"] = layer.dW
-                grads[f"db{i}"] = layer.db
+                grads[f"W{i}"] = layer.dW
+                grads[f"b{i}"] = layer.db
         return grads
 
     def zero_grads(self):

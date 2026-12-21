@@ -93,3 +93,18 @@ Template per day:
 - Start Part B: the PyTorch port in src/torch_impl.
 
 ---
+
+## 2026-12-21
+**What I tried:**
+- Implemented model.py: the MLP class that stacks Linear and ReLU layers and exposes parameters() and grads() to the optimizer.
+
+**What broke / confused me:**
+- I passed fan_in and fan_out to the init functions as two arguments and got a TypeError. They take the shape as one tuple. The overfit test also stops at a loss of 0.19 after 200 steps (it wants < 0.1).
+
+**What I learned:**
+- backward runs through the layers in reverse, and parameters() and grads() must use the same keys so the optimizer can match each weight to its gradient.
+
+**Next step:**
+- Write a minimal training loop, then start the PyTorch port in src/torch_impl.
+
+---

@@ -108,6 +108,7 @@ Template per day:
 - Write a minimal training loop, then start the PyTorch port in src/torch_impl.
 
 ---
+
 ## 2026-12-27
 **What I tried:**
 - Implemented model.py in src/torch_impl: the same MLP in PyTorch, with optional BatchNorm and Dropout.
@@ -120,3 +121,20 @@ Template per day:
 
 **Next step:**
 - Finish up model.py and work on train.py
+
+---
+
+## 2026-12-28
+**What I tried:**
+- Finished model.py and implemented train.py in src/torch_impl: get_device, train_one_epoch and evaluate.
+
+**What broke / confused me:**
+- get_device("cuda") returned None on my Mac, because the fallback only ran for "auto". Changed that branch to a plain else.
+
+**What I learned:**
+- PyTorch adds to the old gradients, so zero_grad has to run every batch. Evaluating needs both model.eval() and no_grad().
+
+**Next step:**
+- Write the comparison test in tests/test_torch_compare.py.
+
+---

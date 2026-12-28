@@ -12,6 +12,19 @@ def get_device(preference="auto"):
     # 3: if preference is "mps" and torch.backends.mps.is_available(), return the mps device
     # 4: otherwise ("auto", or the preferred one isn't available) pick the best one that is:
     #    cuda first, then mps, then cpu
+    if preference == "cpu":
+        return torch.device("cpu")
+    elif preference == "cuda" and torch.cuda.is_available():
+        return torch.device("cuda")
+    elif preference == "mps" and torch.backends.mps.is_available():
+        return torch.device("mps")
+    else:
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+        elif torch.backends.mps.is_available():
+            return torch.device("mps")
+        else:
+            return torch.device("cpu")
 
 
 def train_one_epoch(model, dataloader, optimizer, criterion, device, use_amp=False):
@@ -44,6 +57,24 @@ def train_one_epoch(model, dataloader, optimizer, criterion, device, use_amp=Fal
     # 11:  add loss.item() * batch size to the loss total, and the batch size to the sample count
     #      (criterion returns a batch MEAN, and the last batch can be smaller)
     # 12: return total loss / number of samples
+    model.train()
+    amp_on = use_amp and device.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=amp_on)
+    total_loss = 0.0
+    total_samples = 0
+    for x, y in dataloader:
+        x = x.to(device)
+        y = y.to(device)
+        optimizer.zero_grad()
+        with torch.amp.autocast("cuda", enabled=amp_on):
+            logits = model(x)
+            loss = criterion(logits, y)
+        scaler.scale(loss).backward()
+        scaler.step(optimizer)
+        scaler.update()
+        total_loss += loss.item() * x.size(0)
+        total_samples += x.size(0)
+    return total_loss / total_samples
 
 
 @torch.no_grad()
@@ -64,3 +95,18 @@ def evaluate(model, dataloader, criterion, device):
     # 6:   count how many predictions equal y, and turn that count into a plain number with .item()
     # 7:   add to the three totals (loss.item() * batch size, as in training)
     # 8: return total loss / samples, and correct / samples
+    model.eval()
+    total_loss = 0.0
+    total_correct = 0
+    total_samples = 0
+    for x, y in dataloader:
+        x = x.to(device)
+        y = y.to(device)
+        logits = model(x)
+        loss = criterion(logits, y)
+        preds = torch.argmax(logits, dim=1)
+        correct = (preds == y).sum().item()
+        total_loss += loss.item() * x.size(0)
+        total_correct += correct
+        total_samples += x.size(0)
+    return total_loss / total_samples, total_correct / total_samples

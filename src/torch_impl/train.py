@@ -6,7 +6,12 @@ import torch
 
 def get_device(preference="auto"):
     """Auto-detect device: prefer cuda, else mps (Apple), else cpu. If preference is set, respect it when valid."""
-    raise NotImplementedError("get_device: implement auto-detect logic.")
+    # Returns a torch.device
+    # 1: if preference is "cpu", return the cpu device
+    # 2: if preference is "cuda" and torch.cuda.is_available(), return the cuda device
+    # 3: if preference is "mps" and torch.backends.mps.is_available(), return the mps device
+    # 4: otherwise ("auto", or the preferred one isn't available) pick the best one that is:
+    #    cuda first, then mps, then cpu
 
 
 def train_one_epoch(model, dataloader, optimizer, criterion, device, use_amp=False):
@@ -24,7 +29,21 @@ def train_one_epoch(model, dataloader, optimizer, criterion, device, use_amp=Fal
 
     AMP: if use_amp, use torch.cuda.amp.autocast and GradScaler appropriately (TODO).
     """
-    raise NotImplementedError("train_one_epoch: implement training loop with TODOs completed by you.")
+    # Returns the average training loss per sample (a float)
+    # 1: put the model in training mode (turns Dropout on, BatchNorm uses the current batch)
+    # 2: AMP only applies on an NVIDIA GPU: amp_on = use_amp and device.type == "cuda"
+    # 3: make a scaler: torch.amp.GradScaler("cuda", enabled=amp_on)   (does nothing when amp_on is False)
+    # 4: start two running totals at 0: the summed loss and the number of samples seen
+    # 5: loop over the dataloader, which gives (x, y) batches:
+    # 6:   move x and y to the device (.to returns a new tensor, so keep the result)
+    # 7:   clear the old gradients with the optimizer (PyTorch adds to .grad, it does not overwrite)
+    # 8:   inside "with torch.amp.autocast("cuda", enabled=amp_on):" get the logits, then the loss
+    #      from criterion(logits, y)
+    # 9:   outside the with block: backward on scaler.scale(loss)
+    # 10:  update the weights with scaler.step(optimizer), then call scaler.update()
+    # 11:  add loss.item() * batch size to the loss total, and the batch size to the sample count
+    #      (criterion returns a batch MEAN, and the last batch can be smaller)
+    # 12: return total loss / number of samples
 
 
 @torch.no_grad()
@@ -36,4 +55,12 @@ def evaluate(model, dataloader, criterion, device):
       - torch.no_grad() context (already decorated, but be mindful)
       - compute val loss and accuracy
     """
-    raise NotImplementedError("evaluate: implement eval loop.")
+    # Returns (average loss, accuracy), accuracy between 0 and 1
+    # 1: put the model in eval mode (Dropout off, BatchNorm uses its saved averages)
+    # 2: start three totals at 0: summed loss, number correct, number of samples
+    # 3: loop over the dataloader, moving x and y to the device
+    # 4:   get the logits, then the loss. No zero_grad, no backward, no step: evaluating never learns
+    # 5:   the predicted class is the position of the largest logit in each row (argmax over dim=1)
+    # 6:   count how many predictions equal y, and turn that count into a plain number with .item()
+    # 7:   add to the three totals (loss.item() * batch size, as in training)
+    # 8: return total loss / samples, and correct / samples

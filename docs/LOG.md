@@ -108,3 +108,15 @@ Template per day:
 - Write a minimal training loop, then start the PyTorch port in src/torch_impl.
 
 ---
+## 2026-12-27
+**What I tried:**
+- Implemented model.py in src/torch_impl: the same MLP in PyTorch, with optional BatchNorm and Dropout.
+
+**What broke / confused me:**
+- I didn't finish it yet, so running it gave "no attribute 'net'", because forward uses self.net.
+
+**What I learned:**
+- Layers have to go in nn.Sequential, because a plain Python list hides the weights from model.parameters(). There is no backward to write, since autograd does it.
+
+**Next step:**
+- Finish up model.py and work on train.py

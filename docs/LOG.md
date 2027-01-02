@@ -138,3 +138,19 @@ Template per day:
 - Write the comparison test in tests/test_torch_compare.py.
 
 ---
+
+
+## 2027-01-02
+**What I tried:**
+- Wrote the comparison test: same weights and input in the NumPy and PyTorch MLPs, then compared logits, loss and gradients.
+
+**What broke / confused me:**
+- I imported MLP instead of TorchMLP, and indexed torch_model[i] when the layers are in torch_model.net[i].
+
+**What I learned:**
+- PyTorch stores weights as (out, in), so W is transposed when copying it in, and its gradient is transposed back to compare. My backward matches autograd within 1e-6.
+
+**Next step:**
+- Start Part C with seed.py.
+
+---
